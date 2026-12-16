@@ -1,20 +1,32 @@
 <?php
 
-use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\Admin\AccountController;
+use App\Http\Controllers\Admin\LoginController;
+use App\Http\Controllers\Admin\PreferenceController;
+use App\Http\Controllers\Admin\ServerController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AdminController;
 
-Route::get('/', function () {
-    return "endpoint";
-});
+Route::get('/', fn () => 'endpoint');
 
+Route::prefix('admin')->group(function () {
+    Route::middleware('guest')->group(function () {
+        Route::get('/login', [LoginController::class, 'show'])->name('login');
+        Route::post('/login', [LoginController::class, 'store']);
+    });
 
-Route::group(["prefix" => "admin"], function () {
-    Auth::routes(['register' => false, 'reset' => false, 'confirm' => false]);
-    Route::get('/', [AdminController::class, 'index'])->name('index');
-    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
-    Route::post('/update', [AdminController::class, 'updateServer'])->name('update_server');
-    Route::post('/update/switch', [AdminController::class, 'switch'])->name('switch_status');
-    Route::post('/add', [AdminController::class, 'addServer'])->name('add_server');
-    Route::post('/delete', [AdminController::class, 'deleteServer'])->name('delete_server');
+    Route::middleware('auth')->group(function () {
+        Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+
+        Route::redirect('/', '/admin/servers')->name('admin');
+        Route::redirect('/dashboard', '/admin/servers');
+
+        Route::resource('servers', ServerController::class)->except('show');
+        Route::patch('/servers/{server}/status', [ServerController::class, 'status'])->name('servers.status');
+
+        Route::get('/preferences', [PreferenceController::class, 'edit'])->name('preferences.edit');
+        Route::put('/preferences', [PreferenceController::class, 'update'])->name('preferences.update');
+
+        Route::get('/account', [AccountController::class, 'edit'])->name('account.edit');
+        Route::put('/account', [AccountController::class, 'update'])->name('account.update');
+    });
 });

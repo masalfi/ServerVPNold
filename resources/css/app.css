@@ -1,0 +1,90 @@
+@import 'tailwindcss';
+
+@source '../../storage/framework/views/*.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+    --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+
+    --radius-card: 20px;
+    --radius-tile: 14px;
+    --radius-control: 10px;
+
+    --color-canvas: var(--canvas);
+    --color-surface: var(--surface);
+    --color-sunken: var(--sunken);
+    --color-line: var(--line);
+    --color-control: var(--control);
+    --color-ink: var(--ink);
+    --color-muted: var(--muted);
+    --color-bar: var(--bar);
+    --color-brand: #007acc;
+    --color-brand-hover: #0067ad;
+    --color-link: var(--link);
+    --color-brand-soft: var(--brand-soft);
+    --color-live: #16a34a;
+    --color-ok: var(--ok);
+    --color-ok-soft: var(--ok-soft);
+    --color-warn: var(--warn);
+    --color-warn-soft: var(--warn-soft);
+    --color-danger: var(--danger);
+    --color-danger-soft: var(--danger-soft);
+}
+
+:root {
+    color-scheme: light;
+    --canvas: #f1f6fa;
+    --surface: #ffffff;
+    --sunken: #e6eff6;
+    --line: #d5e0e8;
+    --control: #768c9b;
+    --ink: #0c2234;
+    --muted: #4a6072;
+    --bar: #005a96;
+    --link: #0067ad;
+    --brand-soft: #dceefa;
+    --ok: #166534;
+    --ok-soft: #dcf5e4;
+    --warn: #7a4100;
+    --warn-soft: #ffefd2;
+    --danger: #b01c1c;
+    --danger-soft: #fde4e4;
+}
+
+.dark {
+    color-scheme: dark;
+    --canvas: #08131c;
+    --surface: #10202d;
+    --sunken: #0b1823;
+    --line: #243b4c;
+    --control: #66849a;
+    --ink: #e7f0f6;
+    --muted: #a2b8c7;
+    --bar: #05304e;
+    --link: #6cc0f7;
+    --brand-soft: #0f3552;
+    --ok: #86e3a8;
+    --ok-soft: #10341f;
+    --warn: #ffcf7d;
+    --warn-soft: #3a2806;
+    --danger: #ffaaaa;
+    --danger-soft: #451718;
+}
+
+@layer base {
+    :focus-visible {
+        outline: 3px solid var(--link);
+        outline-offset: 2px;
+    }
+
+    button:not(:disabled),
+    summary,
+    [type='file']::file-selector-button {
+        cursor: pointer;
+    }
+
+    dialog {
+        margin: auto;
+    }
+}

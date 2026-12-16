@@ -1,7 +1,8 @@
-* text=auto
-*.css linguist-vendored
-*.scss linguist-vendored
-*.js linguist-vendored
-CHANGELOG.md export-ignore
+* text=auto eol=lf
 
-artisan text eol=lf
+*.blade.php diff=html
+*.css diff=css
+*.php diff=php
+
+/public/build/** linguist-generated -diff
+/config/countries.php linguist-generated

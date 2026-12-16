@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use App\Models\User;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
@@ -16,7 +15,7 @@ class CreateAdmin extends Command
 
     protected $description = 'Create an admin login, or reset the password of an existing one';
 
-    public function handle()
+    public function handle(): int
     {
         $email = $this->argument('email');
 
@@ -26,34 +25,35 @@ class CreateAdmin extends Command
             $password = $this->secret('Password (leave empty to generate one)');
         }
 
-        $generated = empty($password);
+        $generated = blank($password);
         if ($generated) {
             $password = Str::random(20);
         }
 
-        $validator = Validator::make(
-            ['email' => $email, 'password' => $password],
-            ['email' => 'required|email|max:255', 'password' => 'required|string|min:8']
-        );
+        $validator = Validator::make(compact('email', 'password'), [
+            'email' => 'required|email|max:255',
+            'password' => 'required|string|min:8',
+        ]);
         if ($validator->fails()) {
             $this->error($validator->errors()->first());
-            return 1;
+
+            return self::FAILURE;
         }
 
         $user = User::firstOrNew(['email' => $email]);
-        $isNew = !$user->exists;
+        $isNew = ! $user->exists;
         if ($isNew) {
             $user->name = $this->option('name');
         }
-        $user->password = Hash::make($password);
+        $user->password = $password;
         $user->setRememberToken(Str::random(60));
         $user->save();
 
-        $this->info($isNew ? "Admin created: {$email}" : "Password updated: {$email}");
+        $this->info($isNew ? "Admin created: $email" : "Password updated: $email");
         if ($generated) {
-            $this->line("Password: {$password}");
+            $this->line("Password: $password");
         }
 
-        return 0;
+        return self::SUCCESS;
     }
 }

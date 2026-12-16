@@ -16,14 +16,14 @@ class VpnServer extends Migration
         Schema::create('vpnserver', function (Blueprint $table) {
             $table->id();
             $table->text('name');
-            $table->string("flag");
+            $table->string('flag');
             $table->string('country', 64);
             $table->longText('config_tcp')->nullable();
             $table->longText('config_udp')->nullable();
             $table->string('slug')->unique();
-            $table->string("username")->nullable();
-            $table->string("password")->nullable();
-            $table->tinyInteger("status")->default(0);
+            $table->string('username')->nullable();
+            $table->string('password')->nullable();
+            $table->tinyInteger('status')->default(0);
             $table->timestamps();
         });
     }
