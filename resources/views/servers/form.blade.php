@@ -46,8 +46,14 @@
                     <x-field name="country" label="Negara" :value="$server->country" required maxlength="64" list="country-list" autocomplete="off"
                         placeholder="Ketik lalu pilih" hint="Nama dalam bahasa Inggris. Bendera mengikuti negara." />
                     <div class="md:col-span-2">
-                        <x-field name="flag" label="Bendera lain (opsional)" :value="$customFlag" maxlength="255" placeholder="https://…/gambar.png"
-                            hint="Isi hanya kalau ingin memakai gambar sendiri, atau nama bendera yang sudah ada di dalam aplikasi, seperti russia." />
+                        <div class="flex flex-wrap items-start gap-3">
+                            <x-button type="button" data-flag-open class="sm:mt-7">Pilih dari template bendera</x-button>
+                            <div class="min-w-0 flex-1 basis-64">
+                                <x-field name="flag" label="Alamat bendera (opsional)" :value="$customFlag" maxlength="255" placeholder="Kosong: mengikuti negara"
+                                    hint="Isi hanya untuk gambar sendiri. Alamatnya harus langsung ke file gambar, bukan ke halaman web." />
+                                <p data-flag-broken hidden class="mt-1.5 text-sm font-medium text-danger"></p>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <datalist id="country-list">
@@ -98,8 +104,19 @@
         </aside>
     </div>
 
-    <script type="application/json" id="countries">{!! json_encode([
-        'base' => url('flags'),
-        'codes' => collect($countries)->flip()->mapWithKeys(fn ($code, $name) => [mb_strtolower($name) => $code]),
-    ], JSON_HEX_TAG) !!}</script>
+    <dialog id="flags" aria-labelledby="flags-title" class="m-auto h-[min(40rem,calc(100dvh-2rem))] w-[min(46rem,calc(100vw-2rem))] flex-col rounded-card bg-surface text-ink shadow-xl open:flex backdrop:bg-black/55">
+        <div class="flex items-center justify-between gap-4 px-5 pt-4 sm:px-6">
+            <h2 id="flags-title" class="text-lg font-semibold">Template bendera</h2>
+            <x-button type="button" variant="quiet" data-flag-close>Tutup</x-button>
+        </div>
+        <div class="px-5 py-4 sm:px-6">
+            <label for="flag-search" class="sr-only">Cari negara</label>
+            <input id="flag-search" type="search" placeholder="Cari negara, contoh: Singapore" autocomplete="off"
+                class="min-h-11 w-full rounded-control border border-control bg-surface px-3.5 text-base placeholder:text-muted sm:text-sm">
+        </div>
+        <div data-flag-grid class="grid flex-1 auto-rows-max grid-cols-2 gap-2 overflow-y-auto px-5 pt-1 pb-5 sm:grid-cols-3 sm:px-6"></div>
+        <p data-flag-empty hidden class="px-5 pb-8 text-center text-sm text-muted">Negara tidak ditemukan. Coba nama dalam bahasa Inggris.</p>
+    </dialog>
+
+    <script type="application/json" id="countries">{!! json_encode(['base' => url('flags'), 'names' => $countries], JSON_HEX_TAG) !!}</script>
 </x-layout>

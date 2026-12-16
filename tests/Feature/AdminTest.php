@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\VpnServer;
 use App\Support\Preferences;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Tests\TestCase;
 
 class AdminTest extends TestCase
@@ -122,6 +123,40 @@ class AdminTest extends TestCase
         $server = VpnServer::factory()->create();
 
         $this->get("/admin/servers/create?from={$server->id}")->assertSee('Isian disalin dari Jakarta 1')->assertSee('vpnpass');
+    }
+
+    public function test_the_vpn_account_of_many_servers_can_be_changed_at_once(): void
+    {
+        $this->signIn();
+        [$a, $b, $c] = VpnServer::factory()->count(3)->create();
+        $accounts = fn () => VpnServer::orderBy('id')->get()->map(fn ($server) => "$server->username/$server->password")->all();
+
+        $this->get('/admin/servers/credentials')->assertOk()->assertSee('Username sekarang: vpnuser');
+        $this->put('/admin/servers/credentials', ['vpn_username' => 'baru'])->assertSessionHasErrors('servers');
+        $this->put('/admin/servers/credentials', ['servers' => [$a->id]])->assertSessionHasErrors('vpn_username');
+        $this->put('/admin/servers/credentials', ['servers' => [$a->id, 999], 'vpn_username' => 'baru'])->assertSessionHasErrors('servers');
+        $this->assertSame(['vpnuser/vpnpass', 'vpnuser/vpnpass', 'vpnuser/vpnpass'], $accounts());
+
+        $this->put('/admin/servers/credentials', ['servers' => [$a->id, $c->id], 'vpn_username' => 'baru', 'vpn_password' => 'rahasia'])
+            ->assertSessionHasNoErrors()->assertSessionHas('status', 'Akun VPN di 2 server diperbarui.');
+        $this->assertSame(['baru/rahasia', 'vpnuser/vpnpass', 'baru/rahasia'], $accounts());
+
+        $this->put('/admin/servers/credentials', ['servers' => [$a->id, $b->id, $c->id], 'vpn_username' => '', 'vpn_password' => '0']);
+        $this->assertSame(['baru/0', 'vpnuser/0', 'baru/0'], $accounts());
+    }
+
+    public function test_the_cache_can_be_cleared(): void
+    {
+        $this->post('/admin/cache/clear')->assertRedirect('/admin/login');
+
+        $this->signIn();
+        Artisan::shouldReceive('call')->once()->with('optimize:clear');
+        Artisan::shouldReceive('output')->once()->andReturn('cache ... DONE');
+        $this->post('/admin/cache/clear')->assertSessionHas('status');
+
+        Artisan::shouldReceive('call')->once()->with('optimize:clear');
+        Artisan::shouldReceive('output')->once()->andReturn('cache ... FAIL');
+        $this->post('/admin/cache/clear')->assertSessionHas('failed');
     }
 
     public function test_preferences_are_saved_and_checked(): void

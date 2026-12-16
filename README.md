@@ -14,6 +14,12 @@ Di **App Store**, pasang Nginx, MySQL/MariaDB dan PHP 8.3. Buka pengaturan PHP 8
 - **Install extensions**: pasang `fileinfo`
 - **Disabled functions**: hapus `putenv` dan `proc_open` dari daftar (dibutuhkan Composer)
 
+Composer minimal versi 2.2. Cek dengan `composer --version`. Kalau lebih lama, perbarui dengan:
+
+```bash
+/www/server/php/83/bin/php $(which composer) self-update --2
+```
+
 ### 2. Ambil kode
 
 Di Terminal aaPanel, sebagai root:
@@ -101,6 +107,12 @@ Diatur dari menu **Preferensi** di panel dan berlaku untuk semua aplikasi. Nilai
 | `redirect_app` | string `"true"` / `"false"` | Mengunci aplikasi dan mengarahkan pengguna ke `redirect_url` |
 | `redirect_url` | string | URL tujuan |
 | `keywords` | string | Kata kunci, dipisah koma |
+
+## Fitur panel
+
+- **Ganti akun massal**: mengganti username atau password VPN di banyak server sekaligus. Kolom yang kosong tidak mengubah nilai lama.
+- **Template bendera**: 250 bendera siap pakai di form server, disajikan dari domain sendiri.
+- **Clear cache**: menjalankan `php artisan optimize:clear` dari tombol di kanan atas. Pakai setelah mengubah `.env`.
 
 ## Pemeliharaan
 

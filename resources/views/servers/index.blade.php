@@ -1,7 +1,12 @@
 <x-layout title="Server">
     <div class="flex flex-wrap items-center justify-between gap-4">
         <h1 class="text-2xl font-semibold">Server</h1>
-        <x-button :href="route('servers.create')">Tambah server</x-button>
+        <div class="flex flex-wrap gap-3">
+            @if ($counts['all'] > 0)
+                <x-button variant="quiet" :href="route('servers.credentials.edit')">Ganti akun massal</x-button>
+            @endif
+            <x-button :href="route('servers.create')">Tambah server</x-button>
+        </div>
     </div>
 
     @if ($counts['all'] > 0)

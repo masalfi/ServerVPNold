@@ -85,6 +85,32 @@ $$('form[data-tier]').forEach((form) => {
     });
 });
 
+// Changing the VPN account of many servers
+
+const bulkForm = $('form[data-bulk]');
+
+if (bulkForm) {
+    const boxes = $$('input[data-tier-of]', bulkForm);
+
+    const count = () => {
+        const picked = boxes.filter((box) => box.checked).length;
+        $('[data-picked]', bulkForm).textContent = `${picked} dari ${boxes.length} server dipilih`;
+        bulkForm.dataset.confirm = `Username atau password lama di ${picked} server akan diganti. Lanjutkan?`;
+        // Nothing to confirm yet: let the server answer with what is missing.
+        if (!picked) delete bulkForm.dataset.confirm;
+    };
+
+    $$('[data-pick]', bulkForm).forEach((button) =>
+        button.addEventListener('click', () => {
+            const pick = button.dataset.pick;
+            boxes.forEach((box) => (box.checked = pick === 'all' || box.dataset.tierOf === pick));
+            count();
+        }),
+    );
+    bulkForm.addEventListener('change', count);
+    count();
+}
+
 // Server form: file import, live reading of the config, and the preview
 
 function parseOvpn(text) {
@@ -106,7 +132,10 @@ const serverForm = $('[data-server-form]');
 if (serverForm) {
     const fields = serverForm.elements;
     const preview = $('[data-preview]');
-    const countries = JSON.parse($('#countries').textContent);
+    const { base, names } = JSON.parse($('#countries').textContent);
+    const codes = Object.fromEntries(Object.entries(names).map(([code, name]) => [name.toLowerCase(), code]));
+    const countryCode = () => codes[fields.country.value.trim().toLowerCase()];
+    const templateUrl = (code) => `${base}/${code}.png`;
 
     const readConfig = (protocol) => {
         const text = fields[`config_${protocol}`].value.trim();
@@ -126,8 +155,14 @@ if (serverForm) {
     const flagUrl = () => {
         const flag = fields.flag.value.trim();
         if (/^https?:\/\//i.test(flag)) return flag;
-        const code = flag ? null : countries.codes[fields.country.value.trim().toLowerCase()];
-        return code ? `${countries.base}/${code}.png` : null;
+        const code = flag ? null : countryCode();
+        return code ? templateUrl(code) : null;
+    };
+
+    const warnFlag = (message) => {
+        const note = $('[data-flag-broken]');
+        note.textContent = message;
+        note.hidden = !message;
     };
 
     const render = () => {
@@ -137,16 +172,75 @@ if (serverForm) {
 
         const image = $('[data-preview-flag]', preview);
         const url = flagUrl();
-        image.hidden = !url;
-        if (url && image.src !== url) image.src = url;
+        if (!url) image.hidden = true;
+        if (image.dataset.url !== String(url)) {
+            image.dataset.url = url;
+            if (url) image.src = url;
+            warnFlag('');
+        }
+        if (!url && fields.flag.value.trim()) warnFlag('Ini bukan alamat gambar. Hanya tampil kalau aplikasi punya bendera dengan nama itu.');
+        else if (!url) warnFlag('');
 
         readConfig('udp');
         readConfig('tcp');
     };
 
-    $('[data-preview-flag]', preview).addEventListener('error', (event) => (event.target.hidden = true));
+    $('[data-preview-flag]', preview).addEventListener('load', (event) => (event.target.hidden = !flagUrl()));
+    $('[data-preview-flag]', preview).addEventListener('error', (event) => {
+        event.target.hidden = true;
+        if (fields.flag.value.trim()) warnFlag('Gambar ini tidak bisa dimuat. Pilih bendera dari template.');
+    });
     serverForm.addEventListener('input', render);
     render();
+
+    // Flag template. Built on first use, because it holds every country.
+
+    const flags = $('#flags');
+    const grid = $('[data-flag-grid]', flags);
+    const flagSearch = $('#flag-search');
+
+    const pickFlag = (code) => {
+        const country = fields.country;
+        // A country name typed by hand is kept, and the flag is stored next to it.
+        const follow = !country.value.trim() || countryCode();
+        if (follow) country.value = names[code];
+        fields.flag.value = follow ? '' : templateUrl(code);
+        flags.close();
+        render();
+    };
+
+    const filterFlags = () => {
+        const words = flagSearch.value.trim().toLowerCase();
+        const items = [...grid.children];
+        items.forEach((item) => (item.hidden = !item.textContent.toLowerCase().includes(words) && item.dataset.code !== words));
+        $('[data-flag-empty]', flags).hidden = items.some((item) => !item.hidden);
+    };
+
+    $('[data-flag-open]').addEventListener('click', () => {
+        if (!grid.children.length) {
+            for (const [code, name] of Object.entries(names).sort((a, b) => a[1].localeCompare(b[1]))) {
+                const item = document.createElement('button');
+                const image = new Image(32);
+                image.loading = 'lazy';
+                image.alt = '';
+                image.src = templateUrl(code);
+                image.className = 'max-h-8 shrink-0';
+                item.type = 'button';
+                item.dataset.code = code;
+                item.className = 'flex min-h-12 min-w-0 items-center gap-2.5 rounded-control border border-line px-2.5 py-2 text-left text-sm hover:border-link hover:bg-brand-soft';
+                item.append(image, name);
+                item.addEventListener('click', () => pickFlag(code));
+                grid.append(item);
+            }
+        }
+        flagSearch.value = '';
+        filterFlags();
+        flags.showModal();
+        flagSearch.focus();
+        grid.scrollTop = 0;
+    });
+    flagSearch.addEventListener('input', filterFlags);
+    $('[data-flag-close]', flags).addEventListener('click', () => flags.close());
 
     const importFiles = async (files) => {
         const filled = [];
