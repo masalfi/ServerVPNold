@@ -159,6 +159,18 @@ class AdminTest extends TestCase
         $this->post('/admin/cache/clear')->assertSessionHas('failed');
     }
 
+    public function test_ad_blockers_do_not_hide_the_ad_id_fields(): void
+    {
+        $this->signIn();
+        $page = $this->get('/admin/preferences')->assertOk();
+
+        foreach (Preferences::AD_SLOTS as $slot) {
+            foreach (['', '2'] as $suffix) {
+                $page->assertSee("name=\"$slot$suffix\"", false)->assertDontSee("id=\"$slot$suffix\"", false);
+            }
+        }
+    }
+
     public function test_preferences_are_saved_and_checked(): void
     {
         $this->signIn();

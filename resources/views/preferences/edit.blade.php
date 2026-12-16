@@ -29,8 +29,9 @@
                             <p class="mt-0.5 text-sm leading-relaxed text-muted">{{ $where }}.</p>
                             <p class="mt-1 font-mono text-xs text-muted">{{ $slot }}</p>
                         </div>
-                        <x-field :name="$slot" :label="'ID utama '.$label" hide-label :value="$settings[$slot]" placeholder="ca-app-pub-…/…" spellcheck="false" autocomplete="off" />
-                        <x-field :name="$slot.'2'" :label="'ID cadangan '.$label" hide-label :value="$settings[$slot.'2']"
+                        {{-- Ad blockers hide elements whose id is "interstitial_ad" or "native_ad2", so the ids are neutral. --}}
+                        <x-field :name="$slot" :id="'unit-'.$loop->iteration.'-utama'" :label="'ID utama '.$label" column-label :value="$settings[$slot]" placeholder="ca-app-pub-…/…" spellcheck="false" autocomplete="off" />
+                        <x-field :name="$slot.'2'" :id="'unit-'.$loop->iteration.'-cadangan'" :label="'ID cadangan '.$label" column-label :value="$settings[$slot.'2']"
                             placeholder="/12345678/nama-unit" spellcheck="false" autocomplete="off" />
                     </div>
                 @endforeach
